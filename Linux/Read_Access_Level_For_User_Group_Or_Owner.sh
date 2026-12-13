@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 clear
 set -euo pipefail
+# -e: Exit immediately if any command returns a non-zero (error) status.
+# -u: Treat unset/misspelled variable names as errors instead of empty strings.
+# -o pipefail: Mark a pipeline (cmd1 | cmd2) as failed if any command in the chain fails, not just the final one.
 
 # Directories to scan for filesystem permissions (skips virtual filesystems like /proc and /sys)
 SEARCH_PATHS=("/etc" "/opt" "/srv" "/usr/local" "/var" "/home")
