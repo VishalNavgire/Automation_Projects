@@ -19,6 +19,9 @@ decode_rwx() {
     [[ "${triad:0:1}" == "r" ]] && perms+=("Read")
     [[ "${triad:1:1}" == "w" ]] && perms+=("Write")
     [[ "${triad:2:1}" =~ [xsS] ]] && perms+=("Execute")
+    # s: SUID or SGID special bit is set with execute permission enabled (for example, /usr/bin/passwd shows -rwsr-xr-x).
+    # S: SUID or SGID special bit is set without execute permission (rwS).
+
 
     if [[ ${#perms[@]} -eq 0 ]]; then
         echo "No Access (---)"
@@ -26,6 +29,7 @@ decode_rwx() {
         local joined
         joined=$(printf "%s, " "${perms[@]}")
         echo "${joined%, } (${triad})"
+        # $() = Run command; ${} = Read array
     fi
 }
 
