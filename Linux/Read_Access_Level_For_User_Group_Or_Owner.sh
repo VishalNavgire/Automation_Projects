@@ -83,6 +83,7 @@ audit_user() {
 
     local count=0
     while IFS= read -r item; do
+    # IFS= prevents Bash from trimming leading or trailing spaces if a filename has spaces.
         [[ -z "$item" ]] && continue
         local mode octal owner_triad
         mode=$(stat -c "%A" "$item" 2>/dev/null) || continue
@@ -92,6 +93,17 @@ audit_user() {
         count=$((count + 1))
         [[ $count -ge $MAX_RESULTS ]] && break
     done < <(find "${SEARCH_PATHS[@]}" -xdev -user "$username" 2>/dev/null || true)
+    #< <(...) (Process Substitution) streams find results directly into the while loop without creating a subshell.
+    # When you pipe a command into a while loop (cmd | while read ...), Bash runs the loop in a subshell, meaning any variables modified inside the loop disappear 
+        # once it finishes. Feeding the loop with process substitution keeps variables in your main shell:bash
+            # count=0
+            # while read -r line; do
+            #     ((count++))
+            # done < <(ls -1 /etc)
+
+    # echo "Total items: $count" # Works! (Would print 0 if using a standard pi
+    # -xdev stops find from crossing into virtual kernel directories like /proc or /sys.
+    # This keeps the scan on your main disk partition and prevents find from wandering into virtual kernel filesystems (like /proc or /sys) or external network mounts.
 
     [[ $count -eq 0 ]] && echo "No files owned by '$username' found in scanned paths."
 }
