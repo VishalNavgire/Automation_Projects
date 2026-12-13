@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+clear
 set -euo pipefail
 
 # Directories to scan for filesystem permissions (skips virtual filesystems like /proc and /sys)
