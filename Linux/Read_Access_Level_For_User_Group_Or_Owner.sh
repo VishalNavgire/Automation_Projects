@@ -86,7 +86,7 @@ audit_user() {
 
     local count=0
     while IFS= read -r item; do
-    # IFS= prevents Bash from trimming leading or trailing spaces if a filename has spaces.
+    # IFS= prevents Bash from trimming leading or trailing spaces if a filename has spaces.Every space and backslash is preserved exactly as written.
         [[ -z "$item" ]] && continue
         local mode octal owner_triad
         mode=$(stat -c "%A" "$item" 2>/dev/null) || continue
