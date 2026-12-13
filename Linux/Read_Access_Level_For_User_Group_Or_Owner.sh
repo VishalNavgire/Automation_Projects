@@ -136,6 +136,12 @@ audit_group() {
     if [[ $EUID -eq 0 ]]; then
         grep -rnE "^[[:space:]]*%${groupname}\b" /etc/sudoers /etc/sudoers.d/ 2>/dev/null || \
             echo "No explicit '%$groupname' entries found in /etc/sudoers or /etc/sudoers.d/."
+
+        # Used grep instead of the sudo -l -U as this command only accepts individual usernames, not group names. To see what admin privileges a group grants, we inspect /etc/sudoers and /etc/sudoers.d/ directly.
+        # -r: Searches recursively through every drop-in config file inside /etc/sudoers.d/.
+        # -n: Prints the exact line number where each rule is defined.
+        # -E: Enables Extended Regular Expressions.
+        # ^: Anchors the match to the very beginning of the line, which automatically skips commented-out lines starting with #.
     else
         echo "Skipped /etc/sudoers scan (run this script with 'sudo' to inspect sudoers files)."
     fi
